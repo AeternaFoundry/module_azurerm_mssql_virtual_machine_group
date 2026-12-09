@@ -18,5 +18,15 @@ resource "azurerm_mssql_virtual_machine_group" "mssql_virtual_machine_groups" {
     storage_account_primary_key    = each.value.wsfc_domain_profile.storage_account_primary_key
     storage_account_url            = each.value.wsfc_domain_profile.storage_account_url
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
