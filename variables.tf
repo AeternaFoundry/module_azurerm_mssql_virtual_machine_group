@@ -92,6 +92,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_virtual_machine_groups : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_virtual_machine_groups : (
         can(regex("^SQL[A-Za-z0-9]*-WS[A-Za-z0-9]*$", v.sql_image_offer))
       )
     ])
@@ -103,7 +111,7 @@ EOT
         contains(["Developer", "Enterprise"], v.sql_image_sku)
       )
     ])
-    error_message = "must be one of: Developer, Enterprise"
+    error_message = "must be one of: \"Developer\", \"Enterprise\""
   }
   validation {
     condition = alltrue([
@@ -111,7 +119,7 @@ EOT
         contains(["MultiSubnet", "SingleSubnet"], v.wsfc_domain_profile.cluster_subnet_type)
       )
     ])
-    error_message = "must be one of: MultiSubnet, SingleSubnet"
+    error_message = "must be one of: \"MultiSubnet\", \"SingleSubnet\""
   }
   validation {
     condition = alltrue([
@@ -177,6 +185,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
